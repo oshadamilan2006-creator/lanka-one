@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LANKA ONE</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090710;color:white;font-family:Arial,sans-serif}
+header{padding:15px 5%;display:flex;justify-content:space-between;align-items:center;background:#110b1b;border-bottom:1px solid #39234d;gap:10px}
+.logo{font-size:25px;font-weight:bold;color:#c084fc}.logo span{color:white}
+button,input,textarea,select{border-radius:10px;padding:12px;font-size:15px}
+button{border:0;cursor:pointer;font-weight:bold}button:disabled{opacity:.5;cursor:not-allowed}
+input,textarea,select{background:#1b1425;color:white;border:1px solid #49345f;width:100%;margin:7px 0 14px}
+.primary{background:#a855f7;color:white}.secondary{background:#24172f;color:#d9b8ff;border:1px solid #624080}.danger{background:#8b202e;color:white}
+header button{padding:9px;font-size:13px}
+.hero{text-align:center;padding:55px 18px;background:radial-gradient(ellipse at top,#35164f,#090710 70%)}
+h1{font-size:clamp(30px,7vw,50px)}h1 span{color:#c084fc}.hero p{color:#c8bdd1;line-height:1.7}
+.search{display:flex;gap:8px;max-width:600px;margin:25px auto}.search input{flex:1;min-width:0}
+.actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+section{padding:28px 5%}h2{text-align:center}
+.categories,.posts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px}
+.category,.post{background:#171020;border:1px solid #332341;border-radius:14px;overflow:hidden}
+.category{padding:18px;text-align:center;cursor:pointer}.category:hover{border-color:#a855f7}
+.post{padding:0;min-width:0}.post-content{padding:15px}
+.post p,.post small{color:#c0b4c9;line-height:1.5;overflow-wrap:anywhere}
+.tag{color:#d8b4fe;background:#38204e;padding:6px 10px;border-radius:20px;font-size:12px;display:inline-block}
+.empty{text-align:center;color:#aaa;padding:25px}
+footer{text-align:center;padding:30px;background:#100b19;color:#aaa}
+.modal{display:none;position:fixed;inset:0;background:#000d;z-index:20;align-items:center;justify-content:center;padding:15px}
+.modal-box{background:#171020;border:1px solid #654083;border-radius:16px;padding:22px;width:100%;max-width:460px;max-height:90vh;overflow:auto}
+.modal-box label{display:block;color:#d8c9e2}.close{float:right;background:none;color:white;font-size:23px;padding:0}
+.modal-buttons{display:flex;gap:10px}.modal-buttons button{flex:1}
+.notice,.photo-help{font-size:12px;color:#aaa;line-height:1.5}
+#userInfo{font-size:12px;color:#d8b4fe;overflow-wrap:anywhere}
+.post-gallery{position:relative;background:#08060d;overflow:hidden}
+.post-gallery img{width:100%;height:230px;object-fit:cover;display:none}
+.post-gallery img.active{display:block}
+.gallery-count{position:absolute;bottom:8px;right:9px;background:#000a;padding:5px 9px;border-radius:20px;font-size:12px}
+.photo-delete{position:absolute;top:8px;right:8px;background:#8b202e;color:white;padding:7px;font-size:11px}
+.post-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.post-actions button{font-size:12px;padding:9px}
+.comments{border-top:1px solid #39234d;margin-top:14px;padding-top:12px}
+.comments h4{margin:0 0 8px;color:#d8b4fe}
+.comment{padding:8px;background:#21172c;border-radius:9px;margin:7px 0;font-size:13px;overflow-wrap:anywhere}
+.comment strong{color:#d8b4fe}.comment small{display:block;color:#9d91a7}
+.comment button{float:right;padding:4px 7px;font-size:10px}
+.comment-form{display:flex;gap:6px;align-items:center}.comment-form input{margin:5px 0;min-width:0}.comment-form button{padding:10px;font-size:12px}
+.profile-head{display:flex;align-items:center;gap:14px;margin:15px 0}
+.avatar{width:72px;height:72px;border-radius:50%;object-fit:cover;background:#38204e;border:2px solid #a855f7}
+.profile-name{font-size:20px;font-weight:bold;color:#e9d5ff}
+.profile-post{padding:10px;background:#21172c;border-radius:9px;margin:7px 0}
+@media(min-width:700px){.post-gallery img{height:250px}}
+@media(max-width:500px){header{padding:12px 3%}.logo{font-size:20px}.search{flex-direction:column}section{padding:23px 4%}.post-gallery img{height:200px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">LANKA <span>ONE</span></div>
+ <div style="text-align:right">
+  <button class="primary" id="accountBtn" onclick="openAuth()">Login / Sign Up</button>
+  <button class="secondary" id="profileBtn" onclick="openMyProfile()" style="display:none">My Profile</button>
+  <div id="userInfo"></div>
+  <button class="secondary" id="logoutBtn" onclick="logout()" style="display:none;margin-top:5px">Logout</button>
+ </div>
+</header>
+<div class="hero">
+ <h1>One Place. <span>Everything Connected.</span></h1>
+ <p>Find what you need. Offer what you have. Connect across Sri Lanka.</p>
+ <div class="search"><input id="searchInput" placeholder="Search anything..."><button class="primary" onclick="searchPosts()">Search</button></div>
+ <div class="actions"><button class="primary" onclick="openPost('need')">+ I NEED</button><button class="secondary" onclick="openPost('have')">+ I HAVE</button></div>
+</div>
+<section>
+ <h2>Explore Categories</h2>
+ <div class="categories">
+  <div class="category" onclick="filterCategory('Electronics')">📱<br>Electronics</div>
+  <div class="category" onclick="filterCategory('Vehicles')">🚗<br>Vehicles</div>
+  <div class="category" onclick="filterCategory('Jobs')">💼<br>Jobs</div>
+  <div class="category" onclick="filterCategory('Education')">📚<br>Education</div>
+  <div class="category" onclick="filterCategory('Home')">🏠<br>Home</div>
+  <div class="category" onclick="filterCategory('Services')">🛠️<br>Services</div>
+  <div class="category" onclick="filterCategory('Food & Agriculture')">🌾<br>Food & Agriculture</div>
+  <div class="category" onclick="filterCategory('Other')">✨<br>Other</div>
+ </div>
+</section>
+<section>
+ <h2 id="latestTitle">Latest Connections</h2>
+ <div class="posts" id="posts"></div><div class="empty" id="empty">No posts yet. Be the first!</div>
+</section>
+<footer><div class="logo">LANKA ONE</div><p>Sri Lanka's Smart Connection Platform</p><small>© 2026 LANKA ONE. All Rights Reserved.</small></footer>
+
+<div class="modal" id="authModal"><div class="modal-box">
+ <button class="close" onclick="closeModal('authModal')">×</button><h2>Login / Sign Up</h2>
+ <label>Email Address</label><input type="email" id="authEmail" placeholder="Enter your email">
+ <label>Password</label><input type="password" id="authPassword" placeholder="Enter password">
+ <div class="modal-buttons"><button class="secondary" onclick="login()">Login</button><button class="primary" onclick="signup()">Sign Up</button></div>
+ <p id="authMessage" class="notice"></p>
+</div></div>
+
+<div class="modal" id="postModal"><div class="modal-box">
+ <button class="close" onclick="closeModal('postModal')">×</button><h2 id="postTitle">Create Post</h2>
+ <label>Title</label><input id="itemName" placeholder="What do you need or have?">
+ <label>Category</label><select id="postCategory"><option>Electronics</option><option>Vehicles</option><option>Jobs</option><option>Education</option><option>Home</option><option>Services</option><option>Food & Agriculture</option><option>Other</option></select>
+ <label>Description</label><textarea id="description" rows="3" placeholder="Write details..."></textarea>
+ <label>Location</label><input id="location" placeholder="Town or city">
+ <label>Upload Photos</label><input type="file" id="photoInput" accept="image/*" multiple>
+ <p class="photo-help">Maximum 5 photos. Maximum 5 MB per photo.</p><p id="postMessage" class="notice"></p>
+ <div class="modal-buttons"><button class="secondary" onclick="closeModal('postModal')">Cancel</button><button class="primary" id="publishBtn" onclick="publishPost()">Publish</button></div>
+</div></div>
+
+<div class="modal" id="profileModal"><div class="modal-box">
+ <button class="close" onclick="closeModal('profileModal')">×</button><h2>My Profile</h2>
+ <div class="profile-head"><img id="profilePreview" class="avatar" alt="Profile photo"><div><div id="profilePreviewName" class="profile-name">Your name</div><small id="profileEmail"></small></div></div>
+ <label>Display Name</label><input id="displayName" maxlength="40" placeholder="Enter your name">
+ <label>Profile Photo</label><input type="file" id="avatarInput" accept="image/*">
+ <p id="profileMessage" class="notice"></p>
+ <button class="primary" style="width:100%" onclick="saveProfile()">Save Profile</button>
+ <h3>Your Posts</h3><div id="myProfilePosts"></div>
+</div></div>
+
+<div class="modal" id="publicProfileModal"><div class="modal-box">
+ <button class="close" onclick="closeModal('publicProfileModal')">×</button>
+ <div class="profile-head"><img id="publicAvatar" class="avatar" alt="Profile photo"><div><div id="publicName" class="profile-name"></div><small id="publicSince"></small></div></div>
+ <h3>Posts by this user</h3><div id="publicProfilePosts"></div>
+</div></div>
+
+<script>
+const SUPABASE_URL="https://msxhplnytpgeupidhsxm.supabase.co";
+const SUPABASE_KEY="sb_publishable_xYCl2FCrYRwIYrTo6j32jg_U3hU__Dj";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let currentType="need",currentUser=null,currentProfile=null,sliderTimers=[];
+
+function closeModal(id){document.getElementById(id).style.display='none'}
+function openAuth(){document.getElementById('authMessage').textContent='';document.getElementById('authModal').style.display='flex'}
+async function signup(){
+ const email=document.getElementById('authEmail').value.trim(),password=document.getElementById('authPassword').value;
+ if(!email||password.length<6){alert('Enter a valid email and password with at least 6 characters.');return}
+ const {error}=await db.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin+window.location.pathname}});
+ document.getElementById('authMessage').textContent=error?error.message:'Account created! Check your email to confirm your account.';
+}
+async function login(){
+ const email=document.getElementById('authEmail').value.trim(),password=document.getElementById('authPassword').value;
+ const {data,error}=await db.auth.signInWithPassword({email,password});
+ if(error){document.getElementById('authMessage').textContent=error.message;return}
+ currentUser=data.user;closeModal('authModal');await refreshUser();await loadPosts();
+}
+async function logout(){
+ const {error}=await db.auth.signOut();if(error){alert(error.message);return}
+ currentUser=null;currentProfile=null;updateAccount();await loadPosts();
+}
+function updateAccount(){
+ const btn=document.getElementById('accountBtn'),info=document.getElementById('userInfo'),out=document.getElementById('logoutBtn'),profileBtn=document.getElementById('profileBtn');
+ if(currentUser){btn.style.display='none';profileBtn.style.display='inline-block';info.textContent=currentProfile?.display_name||currentUser.email;out.style.display='inline-block'}
+ else{btn.style.display='inline-block';profileBtn.style.display='none';info.textContent='';out.style.display='none'}
+}
+async function refreshUser(){
+ if(!currentUser){currentProfile=null;updateAccount();return}
+ const {data}=await db.from('profiles').select('*').eq('user_id',currentUser.id).maybeSingle();
+ currentProfile=data||null;updateAccount();
+}
+function openPost(type){
+ if(!currentUser){alert('Please login first to publish a post.');openAuth();return}
+ currentType=type;document.getElementById('postTitle').textContent=type==='need'?'I NEED':'I HAVE';
+ document.getElementById('postMessage').textContent='';document.getElementById('photoInput').value='';
+ document.getElementById('postModal').style.display='flex';
+}
+async function publishPost(){
+ if(!currentUser){alert('Please login first.');return}
+ const title=document.getElementById('itemName').value.trim(),files=Array.from(document.getElementById('photoInput').files);
+ const message=document.getElementById('postMessage'),btn=document.getElementById('publishBtn');
+ if(!title){alert('Please enter a title.');return}
+ if(files.length>5){alert('Maximum 5 photos allowed.');return}
+ for(const file of files){if(!file.type.startsWith('image/')){alert('Images only.');return}if(file.size>5*1024*1024){alert('Each photo must be 5 MB or smaller.');return}}
+ btn.disabled=true;let uploadedPaths=[];
+ try{
+  let imageUrls=[];
+  for(let i=0;i<files.length;i++){
+   const file=files[i],ext=(file.name.split('.').pop()||'jpg').replace(/[^a-zA-Z0-9]/g,'');
+   const path=currentUser.id+'/'+Date.now()+'-'+i+'.'+ext;message.textContent='Uploading photo '+(i+1)+' of '+files.length+'...';
+   const {error}=await db.storage.from('lanka-one-photos').upload(path,file,{cacheControl:'3600',upsert:false,contentType:file.type});
+   if(error)throw error;uploadedPaths.push(path);const {data}=db.storage.from('lanka-one-photos').getPublicUrl(path);imageUrls.push(data.publicUrl);
+  }
+  const listing={user_id:currentUser.id,post_type:currentType,title,category:document.getElementById('postCategory').value,description:document.getElementById('description').value.trim(),location:document.getElementById('location').value.trim(),image_url:imageUrls.length?JSON.stringify(imageUrls):null};
+  message.textContent='Saving post...';const {error}=await db.from('listings').insert(listing);if(error)throw error;
+  ['itemName','description','location','photoInput'].forEach(id=>document.getElementById(id).value='');closeModal('postModal');await loadPosts();alert('Your post has been published!');
+ }catch(error){message.textContent='Error: '+error.message;if(uploadedPaths.length)await db.storage.from('lanka-one-photos').remove(uploadedPaths)}
+ finally{btn.disabled=false}
+}
+function getPostImages(value){
+ if(!value)return [];try{const parsed=JSON.parse(value);if(Array.isArray(parsed))return parsed;if(typeof parsed==='string')return [parsed]}catch(e){return [value]}return [];
+}
+function getStoragePath(url){
+ try{const marker='/object/public/lanka-one-photos/',index=url.indexOf(marker);if(index<0)return null;return decodeURIComponent(url.substring(index+marker.length).split('?')[0])}catch(e){return null}
+}
+async function deletePhoto(post,index){
+ if(!currentUser||post.user_id!==currentUser.id)return;if(!confirm('Delete this photo?'))return;
+ const images=getPostImages(post.image_url),removed=images[index],remaining=images.filter((_,i)=>i!==index),newValue=remaining.length?JSON.stringify(remaining):null;
+ const {error:updateError}=await db.from('listings').update({image_url:newValue}).eq('id',post.id).eq('user_id',currentUser.id);
+ if(updateError){alert('Could not update post: '+updateError.message);return}
+ const path=getStoragePath(removed);if(path){const {error}=await db.storage.from('lanka-one-photos').remove([path]);if(error)alert('Photo removed from listing, but storage cleanup failed: '+error.message)}
+ await loadPosts();
+}
+async function deletePost(post){
+ if(!currentUser||post.user_id!==currentUser.id)return;if(!confirm('Are you sure you want to delete this entire post?'))return;
+ const paths=getPostImages(post.image_url).map(getStoragePath).filter(Boolean);
+ const {error}=await db.from('listings').delete().eq('id',post.id).eq('user_id',currentUser.id);
+ if(error){alert('Could not delete post: '+error.message);return}
+ if(paths.length){const {error:removeError}=await db.storage.from('lanka-one-photos').remove(paths);if(removeError)alert('Post deleted, but some stored photos could not be removed.')}
+ await loadPosts();
+}
+function openPublicProfile(userId){showPublicProfile(userId)}
+async function showPublicProfile(userId){
+ const [{data:profile},{data:posts}] = await Promise.all([
+  db.from('profiles').select('*').eq('user_id',userId).maybeSingle(),
+  db.from('listings').select('*').eq('user_id',userId).order('created_at',{ascending:false})
+ ]);
+ document.getElementById('publicAvatar').src=profile?.avatar_url||'https://placehold.co/100x100/38204e/ffffff?text=User';
+ document.getElementById('publicName').textContent=profile?.display_name||'LANKA ONE User';
+ document.getElementById('publicSince').textContent='Member of LANKA ONE';
+ const box=document.getElementById('publicProfilePosts');box.innerHTML='';
+ (posts||[]).forEach(p=>{const d=document.createElement('div');d.className='profile-post';d.textContent=(p.post_type==='need'?'I NEED: ':'I HAVE: ')+p.title+' • '+p.category;box.appendChild(d)});
+ if(!(posts||[]).length)box.textContent='No posts yet.';
+ document.getElementById('publicProfileModal').style.display='flex';
+}
+async function openMyProfile(){
+ if(!currentUser)return;
+ await refreshUser();
+ const profile=currentProfile;
+ document.getElementById('displayName').value=profile?.display_name||'';
+ document.getElementById('profilePreview').src=profile?.avatar_url||'https://placehold.co/100x100/38204e/ffffff?text=User';
+ document.getElementById('profilePreviewName').textContent=profile?.display_name||'Your name';
+ document.getElementById('profileEmail').textContent=currentUser.email;
+ document.getElementById('profileMessage').textContent='';
+ document.getElementById('avatarInput').value='';
+ const {data:posts}=await db.from('listings').select('*').eq('user_id',currentUser.id).order('created_at',{ascending:false});
+ const box=document.getElementById('myProfilePosts');box.innerHTML='';
+ (posts||[]).forEach(p=>{const d=document.createElement('div');d.className='profile-post';d.textContent=(p.post_type==='need'?'I NEED: ':'I HAVE: ')+p.title+' • '+p.category;box.appendChild(d)});
+ if(!(posts||[]).length)box.textContent='You have not posted anything yet.';
+ document.getElementById('profileModal').style.display='flex';
+}
+async function saveProfile(){
+ if(!currentUser)return;
+ const msg=document.getElementById('profileMessage'),name=document.getElementById('displayName').value.trim(),file=document.getElementById('avatarInput').files[0];
+ if(!name){msg.textContent='Please enter your display name.';return}
+ if(file&&(!file.type.startsWith('image/')||file.size>5*1024*1024)){msg.textContent='Choose an image under 5 MB.';return}
+ msg.textContent='Saving profile...';
+ try{
+  let avatar=currentProfile?.avatar_url||null;
+  if(file){
+   const ext=(file.name.split('.').pop()||'jpg').replace(/[^a-zA-Z0-9]/g,'');
+   const path=currentUser.id+'/profile-'+Date.now()+'.'+ext;
+   const {error}=await db.storage.from('lanka-one-photos').upload(path,file,{upsert:false,contentType:file.type});
+   if(error)throw error;
+   avatar=db.storage.from('lanka-one-photos').getPublicUrl(path).data.publicUrl;
+  }
+  const {error}=await db.from('profiles').upsert({user_id:currentUser.id,display_name:name,avatar_url:avatar},{onConflict:'user_id'});
+  if(error)throw error;
+  await refreshUser();
+  document.getElementById('profilePreview').src=avatar||'https://placehold.co/100x100/38204e/ffffff?text=User';
+  document.getElementById('profilePreviewName').textContent=name;
+  msg.textContent='Profile saved successfully!';
+ }catch(e){msg.textContent='Error: '+e.message}
+}
+async function loadComments(post,container){
+ const {data,error}=await db.from('comments').select('*').eq('listing_id',post.id).order('created_at',{ascending:true});
+ if(error){container.textContent='Could not load comments: '+error.message;return}
+ container.innerHTML='';
+ (data||[]).forEach(c=>{
+  const row=document.createElement('div');row.className='comment';
+  const author=document.createElement('strong');author.textContent='LANKA ONE user';
+  author.style.cursor='pointer';author.onclick=()=>openPublicProfile(c.user_id);
+  const text=document.createElement('div');text.textContent=c.content;
+  const time=document.createElement('small');time.textContent=new Date(c.created_at).toLocaleString();
+  row.append(author,text,time);
+  if(currentUser&&currentUser.id===c.user_id){const del=document.createElement('button');del.className='danger';del.textContent='Delete';del.onclick=()=>deleteComment(c,post,container);row.appendChild(del)}
+  container.appendChild(row);
+ });
+ if(!(data||[]).length)container.textContent='No comments yet.';
+}
+async function addComment(post,input,container,button){
+ if(!currentUser){alert('Please login to comment.');openAuth();return}
+ const content=input.value.trim();if(!content)return;
+ button.disabled=true;
+ const {error}=await db.from('comments').insert({listing_id:post.id,user_id:currentUser.id,content});
+ button.disabled=false;
+ if(error){alert('Could not add comment: '+error.message);return}
+ input.value='';await loadComments(post,container);
+}
+async function deleteComment(comment,post,container){
+ if(!confirm('Delete your comment?'))return;
+ const {error}=await db.from('comments').delete().eq('id',comment.id).eq('user_id',currentUser.id);
+ if(error){alert(error.message);return}await loadComments(post,container);
+}
+function makeCard(p){
+ const card=document.createElement('div');card.className='post';
+ const images=getPostImages(p.image_url);
+ if(images.length){
+  const gallery=document.createElement('div');gallery.className='post-gallery';
+  const imageEls=[];
+  images.forEach((url,index)=>{
+   const img=document.createElement('img');img.src=url;img.alt=p.title;img.loading='lazy';if(index===0)img.classList.add('active');gallery.appendChild(img);imageEls.push(img);
+   if(currentUser&&currentUser.id===p.user_id){const del=document.createElement('button');del.className='photo-delete';del.textContent='Delete photo';del.onclick=()=>deletePhoto(p,index);gallery.appendChild(del)}
+  });
+  if(images.length>1){
+   const count=document.createElement('span');count.className='gallery-count';count.textContent='1 / '+images.length;gallery.appendChild(count);
+   let active=0;const timer=setInterval(()=>{imageEls[active].classList.remove('active');active=(active+1)%imageEls.length;imageEls[active].classList.add('active');count.textContent=(active+1)+' / '+images.length},3000);
+   sliderTimers.push(timer);
+  }
+  card.appendChild(gallery);
+ }
+ const content=document.createElement('div');content.className='post-content';
+ const tag=document.createElement('span');tag.className='tag';tag.textContent=p.post_type==='need'?'I NEED':'I HAVE';
+ const title=document.createElement('h3');title.textContent=p.title;
+ const desc=document.createElement('p');desc.textContent=p.description||'No description';
+ const cat=document.createElement('small');cat.textContent='📂 '+p.category;
+ const place=document.createElement('p');place.textContent='📍 '+(p.location||'Sri Lanka');
+ const date=document.createElement('small');date.textContent='Posted: '+new Date(p.created_at).toLocaleDateString();
+ const author=document.createElement('p');author.style.cursor='pointer';author.style.color='#d8b4fe';author.textContent='👤 View seller profile';author.onclick=()=>openPublicProfile(p.user_id);
+ content.append(tag,title,desc,cat,place,date,author);
+ if(currentUser&&currentUser.id===p.user_id){const actions=document.createElement('div');actions.className='post-actions';const del=document.createElement('button');del.className='danger';del.textContent='Delete Ad';del.onclick=()=>deletePost(p);actions.appendChild(del);content.appendChild(actions)}
+ const comments=document.createElement('div');comments.className='comments';
+ const heading=document.createElement('h4');heading.textContent='Comments';
+ const list=document.createElement('div');list.textContent='Loading comments...';
+ const form=document.createElement('div');form.className='comment-form';
+ const input=document.createElement('input');input.placeholder='Write a comment...';
+ const send=document.createElement('button');send.className='primary';send.textContent='Send';send.onclick=()=>addComment(p,input,list,send);
+ input.addEventListener('keydown',e=>{if(e.key==='Enter')addComment(p,input,list,send)});
+ form.append(input,send);comments.append(heading,list,form);content.appendChild(comments);card.appendChild(content);
+ loadComments(p,list);return card;
+}
+async function loadPosts(){
+ sliderTimers.forEach(clearInterval);sliderTimers=[];
+ const {data,error}=await db.from('listings').select('*').order('created_at',{ascending:false});
+ if(error){document.getElementById('empty').textContent='Could not load posts: '+error.message;return}
+ renderPosts(data||[]);
+}
+function renderPosts(data){
+ sliderTimers.forEach(clearInterval);sliderTimers=[];
+ const box=document.getElementById('posts');box.innerHTML='';
+ document.getElementById('empty').style.display=data.length?'none':'block';
+ data.forEach(p=>box.appendChild(makeCard(p)));
+}
+async function searchPosts(){
+ const q=document.getElementById('searchInput').value.trim();
+ if(!q){document.getElementById('latestTitle').textContent='Latest Connections';loadPosts();return}
+ const {data,error}=await db.from('listings').select('*').or(`title.ilike.%${q}%,description.ilike.%${q}%,location.ilike.%${q}%`).order('created_at',{ascending:false});
+ if(error){alert(error.message);return}
+ document.getElementById('latestTitle').textContent='Search Results';renderPosts(data||[]);
+}
+async function filterCategory(category){
+ const {data,error}=await db.from('listings').select('*').eq('category',category).order('created_at',{ascending:false});
+ if(error){alert(error.message);return}
+ document.getElementById('latestTitle').textContent=category;renderPosts(data||[]);
+}
+async function startApp(){
+ const {data}=await db.auth.getSession();currentUser=data.session?.user||null;
+ await refreshUser();
+ db.auth.onAuthStateChange((event,session)=>{currentUser=session?.user||null;updateAccount();Promise.resolve().then(refreshUser).then(loadPosts)});
+ loadPosts();
+}
+startApp();
+</script>
+</body>
+</html>
