@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LANKA ONE</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090710;color:white;font-family:Arial,sans-serif}
+header{padding:13px 5%;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(110deg,#100a19,#21102f);border-bottom:1px solid #593477;gap:10px;box-shadow:0 5px 22px #0006}
+.logo{font-size:26px;font-weight:900;letter-spacing:2px;color:#c084fc;text-shadow:0 0 16px #a855f766}.logo span{color:#fff}
+.brandline{font-size:9px;letter-spacing:2.5px;color:#bcaec8;margin-top:3px;text-transform:uppercase}
+.logo{font-size:25px;font-weight:bold;color:#c084fc}.logo span{color:white}
+button,input,textarea,select{border-radius:10px;padding:12px;font-size:15px}
+button{border:0;cursor:pointer;font-weight:bold}button:disabled{opacity:.5;cursor:not-allowed}
+input,textarea,select{background:#1b1425;color:white;border:1px solid #49345f;width:100%;margin:7px 0 14px}
+.primary{background:#a855f7;color:white}.secondary{background:#24172f;color:#d9b8ff;border:1px solid #624080}.danger{background:#8b202e;color:white}
+header button{padding:9px;font-size:13px}.nav-tools{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin-top:6px}.nav-tools button{font-size:11px}.tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:18px 0}.tab-active{outline:2px solid #c084fc}.subtle{color:#bcaec8;font-size:12px}.chat-row,.notice-row{background:#21172c;padding:12px;border-radius:10px;margin:8px 0}.chat-messages{max-height:42vh;overflow:auto;background:#100b19;padding:10px;border-radius:10px}.bubble{padding:9px 12px;border-radius:12px;margin:7px 0;max-width:85%;background:#2a1c38;overflow-wrap:anywhere}.bubble.mine{background:#593078;margin-left:auto}.reply{margin-left:18px;border-left:2px solid #714b91;padding-left:10px}.pill-count{background:#8b5cf6;border-radius:20px;padding:2px 7px;font-size:11px}
+.hero{text-align:center;padding:36px 18px 28px;background:radial-gradient(ellipse at top,#35164f,#090710 72%)}
+.hero h1{margin:5px 0 10px;line-height:1.12;font-weight:900;letter-spacing:-1px;text-shadow:0 5px 25px #0009}
+.hero p{max-width:560px;margin:0 auto;color:#cfc2d8;font-size:14px}
+.add-ad-btn{min-width:190px;padding:14px 24px;font-size:16px;letter-spacing:.4px;box-shadow:0 7px 22px #a855f744}
+.feed-toolbar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0 20px}
+.feed-toolbar button{min-width:105px;padding:10px 17px}
+.categories-section{padding-top:14px;padding-bottom:20px}
+.categories-section h2{font-size:17px;margin:0 0 12px;color:#d8b4fe}
+.categories{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.category{padding:10px 5px;font-size:12px;border-radius:10px;line-height:1.35;background:linear-gradient(145deg,#1b1226,#120d19)}
+.category .cat-icon{font-size:19px;display:block;margin-bottom:3px}
+.posts-section{padding-top:20px}
+.posts-section h2{margin:0 0 10px;font-size:22px}
+h1{font-size:clamp(30px,7vw,50px)}h1 span{color:#c084fc}.hero p{color:#c8bdd1;line-height:1.7}
+.search{display:flex;gap:8px;max-width:600px;margin:25px auto}.search input{flex:1;min-width:0}
+.actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+section{padding:28px 5%}h2{text-align:center}
+.categories,.posts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px}
+.category,.post{background:#171020;border:1px solid #332341;border-radius:14px;overflow:hidden}
+.category{padding:18px;text-align:center;cursor:pointer}.category:hover{border-color:#a855f7}
+.post{padding:0;min-width:0}.post-content{padding:15px}
+.post p,.post small{color:#c0b4c9;line-height:1.5;overflow-wrap:anywhere}
+.tag{color:#d8b4fe;background:#38204e;padding:6px 10px;border-radius:20px;font-size:12px;display:inline-block}
+.empty{text-align:center;color:#aaa;padding:25px}
+footer{text-align:center;padding:30px;background:#100b19;color:#aaa}
+.modal{display:none;position:fixed;inset:0;background:#000d;z-index:20;align-items:center;justify-content:center;padding:15px}
+.modal-box{background:#171020;border:1px solid #654083;border-radius:16px;padding:22px;width:100%;max-width:460px;max-height:90vh;overflow:auto}
+.modal-box label{display:block;color:#d8c9e2}.close{float:right;background:none;color:white;font-size:23px;padding:0}
+.modal-buttons{display:flex;gap:10px}.modal-buttons button{flex:1}
+.notice,.photo-help{font-size:12px;color:#aaa;line-height:1.5}
+#userInfo{font-size:12px;color:#d8b4fe;overflow-wrap:anywhere}
+.post-gallery{position:relative;background:#08060d;overflow:hidden}
+.post-gallery img{width:100%;height:230px;object-fit:cover;display:none}
+.post-gallery img.active{display:block}
+.gallery-count{position:absolute;bottom:8px;right:9px;background:#000a;padding:5px 9px;border-radius:20px;font-size:12px}
+.photo-delete{position:absolute;top:8px;right:8px;background:#8b202e;color:white;padding:7px;font-size:11px}
+.post-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.post-actions button{font-size:12px;padding:9px}
+.comments{border-top:1px solid #39234d;margin-top:14px;padding-top:12px}
+.comments h4{margin:0 0 8px;color:#d8b4fe}
+.comment{padding:8px;background:#21172c;border-radius:9px;margin:7px 0;font-size:13px;overflow-wrap:anywhere}
+.comment strong{color:#d8b4fe}.comment small{display:block;color:#9d91a7}
+.comment button{float:right;padding:4px 7px;font-size:10px}
+.comment-form{display:flex;gap:6px;align-items:center}.comment-form input{margin:5px 0;min-width:0}.comment-form button{padding:10px;font-size:12px}
+.profile-head{display:flex;align-items:center;gap:14px;margin:15px 0}
+.avatar{width:72px;height:72px;border-radius:50%;object-fit:cover;background:#38204e;border:2px solid #a855f7}
+.profile-name{font-size:20px;font-weight:bold;color:#e9d5ff}
+.profile-post{padding:10px;background:#21172c;border-radius:9px;margin:7px 0}
+.profile-post-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.profile-post-info{min-width:0;flex:1;overflow-wrap:anywhere;font-size:13px}
+.profile-post-buttons{display:flex;gap:5px;flex-shrink:0}
+.profile-post-buttons button{padding:7px 9px;font-size:11px}
+.edit-photo-preview{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+.edit-photo-item{position:relative;width:76px;height:76px}
+.edit-photo-item img{width:76px;height:76px;object-fit:cover;border-radius:9px;border:1px solid #69458a}
+.edit-photo-item button{position:absolute;top:-5px;right:-5px;border-radius:50%;padding:3px 7px;background:#8b202e;color:white;font-size:12px}
+
+.profile-account{display:inline-flex;align-items:center;gap:9px;padding:5px 12px 5px 6px!important;border-radius:24px!important;font-size:13px!important;background:linear-gradient(120deg,#38204e,#21132f)!important;border:1px solid #8b5cf6!important}
+.profile-account img{width:34px;height:34px;border-radius:50%;object-fit:cover;border:2px solid #c084fc}
+.profile-account span{max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nav-tools{display:flex;flex-direction:row;gap:6px;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-end;max-width:min(78vw,520px);padding:5px 1px 2px;scrollbar-width:none}
+.nav-tools::-webkit-scrollbar{display:none}.nav-tools button{white-space:nowrap;border-radius:18px;padding:8px 11px!important;font-size:11px!important}
+.post-type-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:9px}
+.post-type-tag{font-size:12px;font-weight:900;letter-spacing:.7px;padding:7px 12px;border-radius:18px;background:linear-gradient(120deg,#8b5cf6,#5b21b6);color:#fff}
+.product-category{font-size:11px;padding:6px 10px;border-radius:16px;background:#251833;color:#e9d5ff;border:1px solid #69458a}
+.post-price{font-size:25px;font-weight:900;color:#f0d4ff;letter-spacing:.2px;margin:9px 0 6px;text-shadow:0 0 14px #a855f755}
+.chat-modal-box{max-width:760px!important;width:100%;height:min(86vh,760px);display:flex;flex-direction:column}
+.chat-modal-box #chatList{overflow:auto}.chat-modal-box #chatPanel{display:flex;flex-direction:column;flex:1;min-height:0}.chat-modal-box .chat-messages{flex:1;max-height:none;min-height:180px}
+@media(max-width:500px){.profile-account{padding:4px 9px 4px 5px!important}.profile-account img{width:30px;height:30px}.profile-account span{max-width:105px;font-size:11px}.nav-tools{max-width:94vw;justify-content:flex-start;margin-left:auto}.nav-tools button{font-size:10px!important;padding:7px 9px!important}.post-price{font-size:23px}}
+
+@media(min-width:700px){.post-gallery img{height:250px}}
+@media(max-width:500px){header{padding:10px 3%}.logo{font-size:19px;letter-spacing:1.5px}.brandline{font-size:7px;letter-spacing:1.7px}.search{flex-direction:column}section{padding:18px 4%}.post-gallery img{height:200px}.categories{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.category{padding:9px 3px;font-size:10px}.category .cat-icon{font-size:17px}.nav-tools{gap:4px}.nav-tools button{font-size:9px;padding:7px 8px}.hero{padding:27px 14px 20px}.hero h1{font-size:30px}.feed-toolbar button{min-width:90px;font-size:12px;padding:9px 12px}}
+</style>
+</head>
+<body>
+<header>
+ <div><div class="logo">LANKA <span>ONE</span></div><div class="brandline">SRI LANKA • SMART CONNECTIONS</div></div>
+ <div style="text-align:right">
+  <button class="primary" id="accountBtn" onclick="openAuth()">Login / Sign Up</button>
+  <button class="secondary profile-account" id="profileBtn" onclick="openMyProfile()" style="display:none"><img id="headerAvatar" src="https://placehold.co/80x80/38204e/ffffff?text=U" alt=""><span id="headerProfileName">My Profile</span></button>
+  <div id="userInfo" style="display:none"></div>
+  <div class="nav-tools"><button class="secondary" onclick="showFeed('need')">I NEED</button><button class="secondary" onclick="showFeed('have')">I HAVE</button><button class="secondary" onclick="openFavorites()">Favorites</button><button class="secondary" onclick="openChats()">Chats</button><button class="secondary" onclick="openNotifications()">Notifications <span id="notifyCount"></span></button></div>
+  <button class="secondary" id="logoutBtn" onclick="logout()" style="display:none;margin-top:5px">Logout</button>
+ </div>
+</header>
+<div class="hero">
+ <h1>One Place. <span>Everything Connected.</span></h1>
+ <p>Find what you need. Offer what you have. Connect across Sri Lanka.</p>
+ <div class="search"><input id="searchInput" placeholder="Search anything..."><button class="primary" onclick="searchPosts()">Search</button></div>
+ <div class="actions"><button class="primary add-ad-btn" onclick="openAddAdChoice()">＋ Add New Ad</button></div>
+</div>
+<section class="posts-section">
+ <h2 id="latestTitle">Latest Connections</h2>
+ <div class="feed-toolbar"><button class="secondary" onclick="showFeed('all')">All Ads</button><button class="secondary" onclick="showFeed('need')">I NEED</button><button class="secondary" onclick="showFeed('have')">I HAVE</button></div>
+ <div class="posts" id="posts"></div><div class="empty" id="empty">No posts yet. Be the first!</div>
+</section>
+<section class="categories-section">
+ <h2>Explore Categories</h2>
+ <div class="categories">
+  <div class="category" onclick="filterCategory('Electronics')"><span class="cat-icon">📱</span>Electronics</div>
+  <div class="category" onclick="filterCategory('Vehicles')"><span class="cat-icon">🚗</span>Vehicles</div>
+  <div class="category" onclick="filterCategory('Jobs')"><span class="cat-icon">💼</span>Jobs</div>
+  <div class="category" onclick="filterCategory('Education')"><span class="cat-icon">📚</span>Education</div>
+  <div class="category" onclick="filterCategory('Home')"><span class="cat-icon">🏠</span>Home</div>
+  <div class="category" onclick="filterCategory('Services')"><span class="cat-icon">🛠️</span>Services</div>
+  <div class="category" onclick="filterCategory('Food & Agriculture')"><span class="cat-icon">🌾</span>Food & Agriculture</div>
+  <div class="category" onclick="filterCategory('Other')"><span class="cat-icon">✨</span>Other</div>
+ </div>
+</section>
+<footer><div class="logo">LANKA ONE</div><p>Sri Lanka's Smart Connection Platform</p><small>© 2026 LANKA ONE. All Rights Reserved.</small></footer>
+
+<div class="modal" id="authModal"><div class="modal-box">
+ <button class="close" onclick="closeModal('authModal')">×</button><h2>Login / Sign Up</h2>
+ <label>Email Address</label><input type="email" id="authEmail" placeholder="Enter your email">
+ <label>Password</label><input type="password" id="authPassword" placeholder="Enter password">
+ <div class="modal-buttons"><button class="secondary" onclick="login()">Login</button><button class="primary" onclick="signup()">Sign Up</button></div>
+ <p id="authMessage" class="notice"></p>
+</div></div>
+
+<div class="modal" id="addAdModal"><div class="modal-box">
+ <button class="close" onclick="closeModal('addAdModal')">×</button><h2>Add New Ad</h2>
+ <p class="subtle" style="text-align:center">Choose what you want to publish</p>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px">
+  <button class="primary" style="padding:22px 10px;font-size:17px" onclick="closeModal('addAdModal');openPost('need')">I NEED<small style="display:block;font-size:11px;font-weight:normal;margin-top:5px">Looking for something</small></button>
+  <button class="secondary" style="padding:22px 10px;font-size:17px" onclick="closeModal('addAdModal');openPost('have')">I HAVE<small style="display:block;font-size:11px;font-weight:normal;margin-top:5px">Offering something</small></button>
+ </div>
+</div></div>
+
+<div class="modal" id="postModal"><div class="modal-box">
+ <button class="close" onclick="closeModal('postModal')">×</button><h2 id="postTitle">Create Post</h2>
+ <label>Title</label><input id="itemName" placeholder="What do you need or have?">
+ <label>Category</label><select id="postCategory"><option>Electronics</option><option>Vehicles</option><option>Jobs</option><option>Education</option><option>Home</option><option>Services</option><option>Food & Agriculture</option><option>Other</option></select>
+ <label>Description</label><textarea id="description" rows="3" placeholder="Write details..."></textarea>
+ <label>Price / Budget (Rs.)</label><input id="adPrice" type="number" min="0" step="0.01" placeholder="Enter amount in LKR (optional)">
+ <label>Location</label><input id="location" placeholder="Town or city">
+ <label>Upload Photos</label><input type="file" id="photoInput" accept="image/*" multiple>
+ <div id="editPhotoPreview" class="edit-photo-preview" style="display:none"></div>
+ <p class="photo-help">You can keep existing photos, remove selected photos, or add new ones. Maximum 5 photos total; 5 MB each.</p><p id="postMessage" class="notice"></p>
+ <div class="modal-buttons"><button class="secondary" onclick="closeModal('postModal')">Cancel</button><button class="primary" id="publishBtn" onclick="publishPost()">Publish</button></div>
+</div></div>
+
+<div class="modal" id="profileModal"><div class="modal-box">
+ <button class="close" onclick="closeModal('profileModal')">×</button><h2>My Profile</h2>
+ <div class="profile-head"><img id="profilePreview" class="avatar" alt="Profile photo"><div><div id="profilePreviewName" class="profile-name">Your name</div><small id="profileEmail"></small></div></div>
+ <label>Display Name</label><input id="displayName" maxlength="40" placeholder="Enter your name">
+ <label>Profile Photo</label><input type="file" id="avatarInput" accept="image/*">
+ <label>Phone Number (optional)</label><input id="sellerPhone" type="tel" placeholder="07XXXXXXXX">
+ <label><input id="showPhone" type="checkbox" style="width:auto;margin:0 8px 0 0">Show my phone number on my public profile</label>
+ <p class="notice">Your phone number stays private unless you enable this option.</p>
+ <p id="profileMessage" class="notice"></p>
+ <button class="primary" style="width:100%" onclick="saveProfile()">Save Profile</button>
+ <h3>Your Posts</h3><div id="myProfilePosts"></div>
+</div></div>
+
+<div class="modal" id="publicProfileModal"><div class="modal-box">
+ <button class="close" onclick="closeModal('publicProfileModal')">×</button>
+ <div class="profile-head"><img id="publicAvatar" class="avatar" alt="Profile photo"><div><div id="publicName" class="profile-name"></div><small id="publicSince"></small></div></div>
+ <div id="publicPhone" class="notice"></div><button id="messageSellerBtn" class="primary" style="width:100%;margin:10px 0" onclick="messageProfileSeller()">Chat with Seller</button><h3>Posts by this user</h3><div id="publicProfilePosts"></div>
+</div></div>
+
+<div class="modal" id="chatModal"><div class="modal-box chat-modal-box"><button class="close" onclick="closeModal('chatModal')">×</button><h2 id="chatTitle">Chats</h2><div id="chatList"></div><div id="chatPanel" style="display:none"><div class="chat-messages" id="chatMessages"></div><div class="comment-form"><input id="chatInput" placeholder="Write a message..."><button class="primary" onclick="sendChatMessage()">Send</button></div></div></div></div>
+<div class="modal" id="favoritesModal"><div class="modal-box"><button class="close" onclick="closeModal('favoritesModal')">×</button><h2>My Favorites</h2><div id="favoritesList"></div></div></div>
+<div class="modal" id="notificationsModal"><div class="modal-box"><button class="close" onclick="closeModal('notificationsModal')">×</button><h2>Notifications</h2><div id="notificationsList"></div></div></div>
+
+<script>
+const SUPABASE_URL="https://msxhplnytpgeupidhsxm.supabase.co";
+const SUPABASE_KEY="sb_publishable_xYCl2FCrYRwIYrTo6j32jg_U3hU__Dj";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let currentType="need",currentUser=null,currentProfile=null,sliderTimers=[],feedFilter="all",activeConversation=null,activeChatPartner=null,profileSellerId=null,editingPost=null,editingImages=[];
+
+function closeModal(id){document.getElementById(id).style.display='none'}
+function openAuth(){document.getElementById('authMessage').textContent='';document.getElementById('authModal').style.display='flex'}
+async function signup(){
+ const email=document.getElementById('authEmail').value.trim(),password=document.getElementById('authPassword').value;
+ if(!email||password.length<6){alert('Enter a valid email and password with at least 6 characters.');return}
+ const {error}=await db.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin+window.location.pathname}});
+ document.getElementById('authMessage').textContent=error?error.message:'Account created! Check your email to confirm your account.';
+}
+async function login(){
+ const email=document.getElementById('authEmail').value.trim(),password=document.getElementById('authPassword').value;
+ const {data,error}=await db.auth.signInWithPassword({email,password});
+ if(error){document.getElementById('authMessage').textContent=error.message;return}
+ currentUser=data.user;closeModal('authModal');await refreshUser();await loadPosts();
+}
+async function logout(){
+ const {error}=await db.auth.signOut();if(error){alert(error.message);return}
+ currentUser=null;currentProfile=null;updateAccount();await loadPosts();
+}
+function updateAccount(){
+ const btn=document.getElementById('accountBtn'),info=document.getElementById('userInfo'),out=document.getElementById('logoutBtn'),profileBtn=document.getElementById('profileBtn');
+ if(currentUser){btn.style.display='none';profileBtn.style.display='inline-flex';document.getElementById('headerProfileName').textContent=currentProfile?.display_name||'My Profile';document.getElementById('headerAvatar').src=currentProfile?.avatar_url||'https://placehold.co/80x80/38204e/ffffff?text=U';info.textContent='';out.style.display='inline-block'}
+ else{btn.style.display='inline-block';profileBtn.style.display='none';info.textContent='';out.style.display='none'}
+}
+async function refreshUser(){
+ if(!currentUser){currentProfile=null;updateAccount();return}
+ const {data}=await db.from('profiles').select('*').eq('user_id',currentUser.id).maybeSingle();
+ currentProfile=data||null;updateAccount();
+}
+function openAddAdChoice(){if(!currentUser){openAuth();return}document.getElementById('addAdModal').style.display='flex'}
+function openPost(type){
+ editingPost=null;editingImages=[];document.getElementById("editPhotoPreview").style.display="none";document.getElementById("editPhotoPreview").innerHTML="";document.getElementById("publishBtn").textContent="Publish";
+ if(!currentUser){alert('Please login first to publish a post.');openAuth();return}
+ currentType=type;document.getElementById('postTitle').textContent=type==='need'?'I NEED':'I HAVE';
+ document.getElementById('postMessage').textContent='';document.getElementById('photoInput').value='';document.getElementById('adPrice').value='';
+ document.getElementById('postModal').style.display='flex';
+}
+async function publishPost(){
+ if(!currentUser){alert('Please login first.');return}
+ const title=document.getElementById('itemName').value.trim(),files=Array.from(document.getElementById('photoInput').files),priceValue=document.getElementById('adPrice').value.trim();
+ const message=document.getElementById('postMessage'),btn=document.getElementById('publishBtn');
+ if(!title){alert('Please enter a title.');return}
+ if(files.length+editingImages.length>5){alert('Maximum 5 photos total. Remove an existing photo or choose fewer new photos.');return}
+ if(priceValue!==''&&(!Number.isFinite(Number(priceValue))||Number(priceValue)<0)){alert('Please enter a valid price.');return}
+ for(const file of files){if(!file.type.startsWith('image/')){alert('Images only.');return}if(file.size>5*1024*1024){alert('Each photo must be 5 MB or smaller.');return}}
+ btn.disabled=true;let uploadedPaths=[];
+ try{
+  let imageUrls=editingPost?[...editingImages]:[];
+  for(let i=0;i<files.length;i++){
+   const file=files[i],ext=(file.name.split('.').pop()||'jpg').replace(/[^a-zA-Z0-9]/g,'');
+   const path=currentUser.id+'/'+Date.now()+'-'+i+'.'+ext;message.textContent='Uploading photo '+(i+1)+' of '+files.length+'...';
+   const {error}=await db.storage.from('lanka-one-photos').upload(path,file,{cacheControl:'3600',upsert:false,contentType:file.type});
+   if(error)throw error;uploadedPaths.push(path);const {data}=db.storage.from('lanka-one-photos').getPublicUrl(path);imageUrls.push(data.publicUrl);
+  }
+  const listing={title,category:document.getElementById('postCategory').value,price:priceValue===''?null:Number(priceValue),description:document.getElementById('description').value.trim(),location:document.getElementById('location').value.trim(),image_url:imageUrls.length?JSON.stringify(imageUrls):null};
+  message.textContent=editingPost?'Updating your ad...':'Saving post...';
+  let result;
+  if(editingPost){
+   result=await db.from('listings').update(listing).eq('id',editingPost.id).eq('user_id',currentUser.id);
+  }else{
+   result=await db.from('listings').insert({...listing,user_id:currentUser.id,post_type:currentType});
+  }
+  if(result.error)throw result.error;
+  const wasEditing=!!editingPost;editingPost=null;editingImages=[];
+  ['itemName','description','location','photoInput','adPrice'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('editPhotoPreview').innerHTML='';document.getElementById('editPhotoPreview').style.display='none';
+  closeModal('postModal');await loadPosts();await refreshMyProfilePosts();
+  alert(wasEditing?'Your ad has been updated!':'Your post has been published!');
+ }catch(error){message.textContent='Error: '+error.message;if(uploadedPaths.length)await db.storage.from('lanka-one-photos').remove(uploadedPaths)}
+ finally{btn.disabled=false}
+}
+async function openEditPost(post){
+ if(!currentUser||post.user_id!==currentUser.id)return;
+ editingPost=post;editingImages=getPostImages(post.image_url);
+ currentType=post.post_type||'have';
+ document.getElementById('postTitle').textContent='Edit Your Ad';
+ document.getElementById('itemName').value=post.title||'';
+ document.getElementById('postCategory').value=post.category||'Other';
+ document.getElementById('description').value=post.description||'';
+ document.getElementById('adPrice').value=post.price??'';
+ document.getElementById('location').value=post.location||'';
+ document.getElementById('photoInput').value='';
+ document.getElementById('postMessage').textContent='';
+ document.getElementById('publishBtn').textContent='Save Changes';
+ renderEditPhotoPreview();
+ document.getElementById('postModal').style.display='flex';
+}
+function renderEditPhotoPreview(){
+ const box=document.getElementById('editPhotoPreview');box.innerHTML='';
+ if(!editingPost){box.style.display='none';return}
+ box.style.display='flex';
+ editingImages.forEach((url,index)=>{
+  const item=document.createElement('div');item.className='edit-photo-item';
+  const img=document.createElement('img');img.src=url;img.alt='Ad photo '+(index+1);
+  const remove=document.createElement('button');remove.type='button';remove.textContent='×';remove.title='Remove photo';
+  remove.onclick=()=>{editingImages.splice(index,1);renderEditPhotoPreview()};
+  item.append(img,remove);box.appendChild(item);
+ });
+ if(!editingImages.length){const note=document.createElement('small');note.className='subtle';note.textContent='No existing photos. You can add new photos above.';box.appendChild(note)}
+}
+function getPostImages(value){
+ if(!value)return [];try{const parsed=JSON.parse(value);if(Array.isArray(parsed))return parsed;if(typeof parsed==='string')return [parsed]}catch(e){return [value]}return [];
+}
+function getStoragePath(url){
+ try{const marker='/object/public/lanka-one-photos/',index=url.indexOf(marker);if(index<0)return null;return decodeURIComponent(url.substring(index+marker.length).split('?')[0])}catch(e){return null}
+}
+async function deletePhoto(post,index){
+ if(!currentUser||post.user_id!==currentUser.id)return;if(!confirm('Delete this photo?'))return;
+ const images=getPostImages(post.image_url),removed=images[index],remaining=images.filter((_,i)=>i!==index),newValue=remaining.length?JSON.stringify(remaining):null;
+ const {error:updateError}=await db.from('listings').update({image_url:newValue}).eq('id',post.id).eq('user_id',currentUser.id);
+ if(updateError){alert('Could not update post: '+updateError.message);return}
+ const path=getStoragePath(removed);if(path){const {error}=await db.storage.from('lanka-one-photos').remove([path]);if(error)alert('Photo removed from listing, but storage cleanup failed: '+error.message)}
+ await loadPosts();
+}
+async function deletePost(post){
+ if(!currentUser||post.user_id!==currentUser.id)return;if(!confirm('Are you sure you want to delete this entire post?'))return;
+ const paths=getPostImages(post.image_url).map(getStoragePath).filter(Boolean);
+ const {error}=await db.from('listings').delete().eq('id',post.id).eq('user_id',currentUser.id);
+ if(error){alert('Could not delete post: '+error.message);return}
+ if(paths.length){const {error:removeError}=await db.storage.from('lanka-one-photos').remove(paths);if(removeError)alert('Post deleted, but some stored photos could not be removed.')}
+ await loadPosts();
+}
+function openPublicProfile(userId){showPublicProfile(userId)}
+async function showPublicProfile(userId){
+ profileSellerId=userId;
+ const [{data:profile},{data:posts},{data:contact}] = await Promise.all([
+  db.from('profiles').select('user_id,display_name,avatar_url').eq('user_id',userId).maybeSingle(),
+  db.from('listings').select('*').eq('user_id',userId).order('created_at',{ascending:false}),
+  db.from('seller_contacts').select('phone,show_phone').eq('user_id',userId).maybeSingle()
+ ]);
+ document.getElementById('publicAvatar').src=profile?.avatar_url||'https://placehold.co/100x100/38204e/ffffff?text=User';
+ document.getElementById('publicName').textContent=profile?.display_name||'LANKA ONE User';
+ document.getElementById('publicSince').textContent='Member of LANKA ONE';
+ const phone=document.getElementById('publicPhone');phone.textContent=(contact?.show_phone&&contact?.phone)?'Phone: '+contact.phone:'Seller has not shared a phone number.';
+ document.getElementById('messageSellerBtn').style.display=(currentUser&&currentUser.id!==userId)?'block':'none';
+ const box=document.getElementById('publicProfilePosts');box.innerHTML='';
+ (posts||[]).forEach(p=>{const d=document.createElement('div');d.className='profile-post';d.textContent=(p.post_type==='need'?'I NEED: ':'I HAVE: ')+p.title+' • '+p.category;box.appendChild(d)});
+ if(!(posts||[]).length)box.textContent='No posts yet.';
+ document.getElementById('publicProfileModal').style.display='flex';
+}
+async function messageProfileSeller(){if(!profileSellerId)return;const {data}=await db.from('listings').select('id').eq('user_id',profileSellerId).limit(1).maybeSingle();if(!data){alert('This seller has no listing to start a chat.');return}closeModal('publicProfileModal');await startConversation(data.id,profileSellerId)}
+async function openMyProfile(){
+ if(!currentUser)return;
+ await refreshUser();
+ const profile=currentProfile;
+ document.getElementById('displayName').value=profile?.display_name||'';
+ document.getElementById('profilePreview').src=profile?.avatar_url||'https://placehold.co/100x100/38204e/ffffff?text=User';
+ document.getElementById('profilePreviewName').textContent=profile?.display_name||'Your name';
+ document.getElementById('profileEmail').textContent=currentUser.email;
+ document.getElementById('profileMessage').textContent='';
+ document.getElementById('avatarInput').value='';
+ const {data:contact}=await db.from('seller_contacts').select('phone,show_phone').eq('user_id',currentUser.id).maybeSingle();
+ document.getElementById('sellerPhone').value=contact?.phone||'';document.getElementById('showPhone').checked=!!contact?.show_phone;
+ const {data:posts}=await db.from('listings').select('*').eq('user_id',currentUser.id).order('created_at',{ascending:false});
+ renderMyProfilePosts(posts||[]);
+ document.getElementById('profileModal').style.display='flex';
+}
+async function refreshMyProfilePosts(){
+ if(!currentUser)return;
+ const {data,error}=await db.from('listings').select('*').eq('user_id',currentUser.id).order('created_at',{ascending:false});
+ if(error){console.error(error);return}
+ renderMyProfilePosts(data||[]);
+}
+function renderMyProfilePosts(posts){
+ const box=document.getElementById('myProfilePosts');box.innerHTML='';
+ posts.forEach(p=>{
+  const row=document.createElement('div');row.className='profile-post profile-post-row';
+  const info=document.createElement('div');info.className='profile-post-info';
+  info.textContent=(p.post_type==='need'?'I NEED: ':'I HAVE: ')+p.title+' • '+p.category+(p.price!==null&&p.price!==undefined?' • Rs. '+Number(p.price).toLocaleString('en-LK'):'');
+  const buttons=document.createElement('div');buttons.className='profile-post-buttons';
+  const edit=document.createElement('button');edit.className='primary';edit.textContent='Edit';edit.onclick=()=>openEditPost(p);
+  const del=document.createElement('button');del.className='danger';del.textContent='Delete';del.onclick=()=>deletePost(p);
+  buttons.append(edit,del);row.append(info,buttons);box.appendChild(row);
+ });
+ if(!posts.length)box.textContent='You have not posted anything yet.';
+}
+async function saveProfile(){
+ if(!currentUser)return;
+ const msg=document.getElementById('profileMessage'),name=document.getElementById('displayName').value.trim(),file=document.getElementById('avatarInput').files[0];
+ if(!name){msg.textContent='Please enter your display name.';return}
+ if(file&&(!file.type.startsWith('image/')||file.size>5*1024*1024)){msg.textContent='Choose an image under 5 MB.';return}
+ msg.textContent='Saving profile...';
+ try{
+  let avatar=currentProfile?.avatar_url||null;
+  if(file){
+   const ext=(file.name.split('.').pop()||'jpg').replace(/[^a-zA-Z0-9]/g,'');
+   const path=currentUser.id+'/profile-'+Date.now()+'.'+ext;
+   const {error}=await db.storage.from('lanka-one-photos').upload(path,file,{upsert:false,contentType:file.type});
+   if(error)throw error;
+   avatar=db.storage.from('lanka-one-photos').getPublicUrl(path).data.publicUrl;
+  }
+  const {error}=await db.from('profiles').upsert({user_id:currentUser.id,display_name:name,avatar_url:avatar},{onConflict:'user_id'});
+  if(error)throw error;
+  const phone=document.getElementById('sellerPhone').value.trim(),showPhone=document.getElementById('showPhone').checked;
+  const {error:contactError}=await db.from('seller_contacts').upsert({user_id:currentUser.id,phone:phone||null,show_phone:showPhone},{onConflict:'user_id'});if(contactError)throw contactError;
+  await refreshUser();
+  document.getElementById('profilePreview').src=avatar||'https://placehold.co/100x100/38204e/ffffff?text=User';
+  document.getElementById('profilePreviewName').textContent=name;
+  msg.textContent='Profile saved successfully!';
+ }catch(e){msg.textContent='Error: '+e.message}
+}
+async function loadComments(post,container){
+ const {data,error}=await db.from('comments').select('*').eq('listing_id',post.id).order('created_at',{ascending:true});
+ if(error){container.textContent='Could not load comments: '+error.message;return}
+ container.innerHTML='';const rows=data||[],top=rows.filter(c=>!c.parent_id);
+ const render=(c,parent)=>{const row=document.createElement('div');row.className=parent?'comment reply':'comment';const author=document.createElement('strong');author.textContent='LANKA ONE user';author.onclick=()=>openPublicProfile(c.user_id);author.style.cursor='pointer';const txt=document.createElement('div');txt.textContent=c.content;const time=document.createElement('small');time.textContent=new Date(c.created_at).toLocaleString();row.append(author,txt,time);
+ if(currentUser){const reply=document.createElement('button');reply.className='secondary';reply.textContent='Reply';reply.onclick=()=>{const val=prompt('Write your reply');if(val&&val.trim())addComment(post,{value:val,clear:()=>{}},container,{disabled:false},c.id)};row.append(reply)}
+ if(currentUser&&currentUser.id===c.user_id){const del=document.createElement('button');del.className='danger';del.textContent='Delete';del.onclick=()=>deleteComment(c,post,container);row.append(del)}
+ container.append(row);rows.filter(x=>x.parent_id===c.id).forEach(x=>render(x,true));};
+ top.forEach(c=>render(c,false));if(!rows.length)container.textContent='No comments yet.';
+}
+async function addComment(post,input,container,button,parentId=null){
+ if(!currentUser){alert('Please login to comment.');openAuth();return}
+ const content=(input.value||'').trim();if(!content)return;button.disabled=true;
+ const payload={listing_id:post.id,user_id:currentUser.id,content};if(parentId)payload.parent_id=parentId;
+ const {error}=await db.from('comments').insert(payload);button.disabled=false;
+ if(error){alert('Could not add comment: '+error.message);return}if(input.clear)input.clear();else input.value='';await loadComments(post,container);
+}
+async function deleteComment(comment,post,container){
+ if(!confirm('Delete your comment?'))return;
+ const {error}=await db.from('comments').delete().eq('id',comment.id).eq('user_id',currentUser.id);
+ if(error){alert(error.message);return}await loadComments(post,container);
+}
+function makeCard(p){
+ const card=document.createElement('div');card.className='post';
+ const images=getPostImages(p.image_url);
+ if(images.length){
+  const gallery=document.createElement('div');gallery.className='post-gallery';
+  const imageEls=[];
+  images.forEach((url,index)=>{
+   const img=document.createElement('img');img.src=url;img.alt=p.title;img.loading='lazy';if(index===0)img.classList.add('active');gallery.appendChild(img);imageEls.push(img);
+   if(currentUser&&currentUser.id===p.user_id){const del=document.createElement('button');del.className='photo-delete';del.textContent='Delete photo';del.onclick=()=>deletePhoto(p,index);gallery.appendChild(del)}
+  });
+  if(images.length>1){
+   const count=document.createElement('span');count.className='gallery-count';count.textContent='1 / '+images.length;gallery.appendChild(count);
+   let active=0;const timer=setInterval(()=>{imageEls[active].classList.remove('active');active=(active+1)%imageEls.length;imageEls[active].classList.add('active');count.textContent=(active+1)+' / '+images.length},3000);
+   sliderTimers.push(timer);
+  }
+  card.appendChild(gallery);
+ }
+ const content=document.createElement('div');content.className='post-content';
+ const tag=document.createElement('span');tag.className='post-type-tag';tag.textContent=p.post_type==='need'?'I NEED':'I HAVE';
+ const cat=document.createElement('span');cat.className='product-category';cat.textContent='📂 '+p.category;
+ const tagRow=document.createElement('div');tagRow.className='post-type-row';tagRow.append(tag,cat);
+ const title=document.createElement('h3');title.textContent=p.title;
+ const price=document.createElement('div');price.className='post-price';price.textContent=p.price!==null&&p.price!==undefined&&p.price!==''?'Rs. '+Number(p.price).toLocaleString('en-LK',{maximumFractionDigits:2}):'Price not specified';
+ const desc=document.createElement('p');desc.textContent=p.description||'No description';
+ const place=document.createElement('p');place.textContent='📍 '+(p.location||'Sri Lanka');
+ const date=document.createElement('small');date.textContent='Posted: '+new Date(p.created_at).toLocaleDateString();
+ const author=document.createElement('p');author.style.cursor='pointer';author.style.color='#d8b4fe';author.textContent='👤 View seller profile';author.onclick=()=>openPublicProfile(p.user_id);
+ content.append(tagRow,title,price,desc,place,date,author);
+ const featureActions=document.createElement('div');featureActions.className='post-actions';
+ const likeBtn=document.createElement('button');likeBtn.className='secondary';const favBtn=document.createElement('button');favBtn.className='secondary';
+ let liked=false,saved=false;likeBtn.textContent='♥ Like';favBtn.textContent='☆ Favorite';
+ async function refreshCardReactions(){const [lr,fr]=await Promise.all([db.from('listing_likes').select('user_id').eq('listing_id',p.id),currentUser?db.from('favorites').select('id').eq('listing_id',p.id).eq('user_id',currentUser.id).maybeSingle():Promise.resolve({data:null})]);const list=lr.data||[];liked=!!(currentUser&&list.some(x=>x.user_id===currentUser.id));saved=!!fr.data;likeBtn.textContent='♥ Like ('+list.length+')';favBtn.textContent=saved?'★ Saved':'☆ Favorite';if(liked)likeBtn.classList.add('tab-active');else likeBtn.classList.remove('tab-active')}
+ likeBtn.onclick=async()=>{if(!currentUser){openAuth();return}if(liked){const {error}=await db.from('listing_likes').delete().eq('listing_id',p.id).eq('user_id',currentUser.id);if(error)alert(error.message)}else{const {error}=await db.from('listing_likes').insert({listing_id:p.id,user_id:currentUser.id});if(error)alert(error.message)}await refreshCardReactions()};
+ favBtn.onclick=async()=>{if(!currentUser){openAuth();return}if(saved){const {error}=await db.from('favorites').delete().eq('listing_id',p.id).eq('user_id',currentUser.id);if(error)alert(error.message)}else{const {error}=await db.from('favorites').insert({listing_id:p.id,user_id:currentUser.id});if(error)alert(error.message)}await refreshCardReactions()};refreshCardReactions();
+ featureActions.append(likeBtn,favBtn);if(currentUser&&currentUser.id!==p.user_id){const chatBtn=document.createElement('button');chatBtn.className='primary';chatBtn.textContent='Message Seller';chatBtn.onclick=()=>startConversation(p.id,p.user_id);featureActions.append(chatBtn)}content.appendChild(featureActions);
+ if(currentUser&&currentUser.id===p.user_id){const actions=document.createElement('div');actions.className='post-actions';const del=document.createElement('button');del.className='danger';del.textContent='Delete Ad';del.onclick=()=>deletePost(p);actions.appendChild(del);content.appendChild(actions)}
+ const comments=document.createElement('div');comments.className='comments';
+ const heading=document.createElement('h4');heading.textContent='Comments';
+ const list=document.createElement('div');list.textContent='Loading comments...';
+ const form=document.createElement('div');form.className='comment-form';
+ const input=document.createElement('input');input.placeholder='Write a comment...';
+ const send=document.createElement('button');send.className='primary';send.textContent='Send';send.onclick=()=>addComment(p,input,list,send);
+ input.addEventListener('keydown',e=>{if(e.key==='Enter')addComment(p,input,list,send)});
+ form.append(input,send);comments.append(heading,list,form);content.appendChild(comments);card.appendChild(content);
+ loadComments(p,list);return card;
+}
+async function loadPosts(){
+ sliderTimers.forEach(clearInterval);sliderTimers=[];
+ let query=db.from('listings').select('*').order('created_at',{ascending:false});if(feedFilter!=='all')query=query.eq('post_type',feedFilter);
+ const {data,error}=await query;
+ if(error){document.getElementById('empty').textContent='Could not load posts: '+error.message;return}
+ renderPosts(data||[]);
+}
+function renderPosts(data){
+ sliderTimers.forEach(clearInterval);sliderTimers=[];
+ const box=document.getElementById('posts');box.innerHTML='';
+ document.getElementById('empty').style.display=data.length?'none':'block';
+ data.forEach(p=>box.appendChild(makeCard(p)));
+}
+async function showFeed(type){feedFilter=type;document.getElementById('latestTitle').textContent=type==='all'?'Latest Connections':type==='need'?'I NEED Requests':'I HAVE Offers';await loadPosts()}
+async function searchPosts(){
+ const q=document.getElementById('searchInput').value.trim();
+ if(!q){document.getElementById('latestTitle').textContent='Latest Connections';loadPosts();return}
+ const {data,error}=await db.from('listings').select('*').or(`title.ilike.%${q}%,description.ilike.%${q}%,location.ilike.%${q}%`).order('created_at',{ascending:false});
+ if(error){alert(error.message);return}
+ document.getElementById('latestTitle').textContent='Search Results';renderPosts(data||[]);
+}
+async function filterCategory(category){
+ const {data,error}=await db.from('listings').select('*').eq('category',category).order('created_at',{ascending:false});
+ if(error){alert(error.message);return}
+ document.getElementById('latestTitle').textContent=category;renderPosts(data||[]);
+}
+
+async function openFavorites(){if(!currentUser){openAuth();return}document.getElementById('favoritesModal').style.display='flex';const box=document.getElementById('favoritesList');box.textContent='Loading...';const {data,error}=await db.from('favorites').select('listing_id').eq('user_id',currentUser.id);if(error){box.textContent=error.message;return}const ids=(data||[]).map(x=>x.listing_id);if(!ids.length){box.textContent='No favorites saved yet.';return}const {data:posts}=await db.from('listings').select('*').in('id',ids).order('created_at',{ascending:false});box.innerHTML='';(posts||[]).forEach(p=>{const d=document.createElement('div');d.className='profile-post';d.textContent=(p.post_type==='need'?'I NEED: ':'I HAVE: ')+p.title+' • '+p.category;box.append(d)})}
+async function startConversation(listingId,sellerId){if(!currentUser){openAuth();return}if(currentUser.id===sellerId){alert('You cannot message yourself.');return}let {data:conv,error}=await db.from('conversations').select('*').eq('listing_id',listingId).eq('buyer_id',currentUser.id).maybeSingle();if(error){alert(error.message);return}if(!conv){const ins=await db.from('conversations').insert({listing_id:listingId,buyer_id:currentUser.id,seller_id:sellerId}).select('*').single();if(ins.error){const again=await db.from('conversations').select('*').eq('listing_id',listingId).eq('buyer_id',currentUser.id).maybeSingle();if(again.error||!again.data){alert(ins.error.message);return}conv=again.data}else conv=ins.data}activeConversation=conv;activeChatPartner=sellerId;document.getElementById('chatModal').style.display='flex';document.getElementById('chatTitle').textContent='Chat';document.getElementById('chatList').style.display='none';document.getElementById('chatPanel').style.display='block';await loadChatMessages()}
+async function openChats(){if(!currentUser){openAuth();return}document.getElementById('chatModal').style.display='flex';document.getElementById('chatTitle').textContent='My Chats';document.getElementById('chatList').style.display='block';document.getElementById('chatPanel').style.display='none';const box=document.getElementById('chatList');box.textContent='Loading...';const {data,error}=await db.from('conversations').select('*').or('buyer_id.eq.'+currentUser.id+',seller_id.eq.'+currentUser.id).order('created_at',{ascending:false});if(error){box.textContent=error.message;return}box.innerHTML='';for(const c of data||[]){const other=c.buyer_id===currentUser.id?c.seller_id:c.buyer_id;const row=document.createElement('button');row.className='chat-row';row.style.width='100%';row.textContent='Open conversation';row.onclick=async()=>{activeConversation=c;activeChatPartner=other;document.getElementById('chatTitle').textContent='Chat';document.getElementById('chatPanel').style.display='block';await loadChatMessages()};box.append(row)}if(!(data||[]).length)box.textContent='No conversations yet.'}
+async function loadChatMessages(){if(!activeConversation)return;const box=document.getElementById('chatMessages');box.innerHTML='';const {data,error}=await db.from('messages').select('*').eq('conversation_id',activeConversation.id).order('created_at',{ascending:true});if(error){box.textContent=error.message;return}(data||[]).forEach(m=>{const d=document.createElement('div');d.className='bubble'+(m.sender_id===currentUser.id?' mine':'');d.textContent=m.content;box.append(d)});box.scrollTop=box.scrollHeight}
+async function sendChatMessage(){if(!currentConversationSafe())return;const input=document.getElementById('chatInput'),content=input.value.trim();if(!content)return;const {error}=await db.from('messages').insert({conversation_id:activeConversation.id,sender_id:currentUser.id,content});if(error){alert(error.message);return}input.value='';await loadChatMessages()}
+function currentConversationSafe(){if(!currentUser||!activeConversation){alert('Open a conversation first.');return false}return true}
+async function openNotifications(){if(!currentUser){openAuth();return}document.getElementById('notificationsModal').style.display='flex';const box=document.getElementById('notificationsList');box.textContent='Loading...';const {data,error}=await db.from('notifications').select('*').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(50);if(error){box.textContent=error.message;return}box.innerHTML='';(data||[]).forEach(n=>{const d=document.createElement('div');d.className='notice-row';d.textContent=n.message+' • '+new Date(n.created_at).toLocaleString();box.append(d);if(n.is_read===false)db.from('notifications').update({is_read:true}).eq('id',n.id)});if(!(data||[]).length)box.textContent='No notifications.';document.getElementById('notifyCount').textContent=''}
+async function refreshNotificationCount(){if(!currentUser)return;const {count}=await db.from('notifications').select('*',{count:'exact',head:true}).eq('user_id',currentUser.id).eq('is_read',false);document.getElementById('notifyCount').textContent=count?'('+count+')':''}
+
+async function startApp(){
+ const {data}=await db.auth.getSession();currentUser=data.session?.user||null;
+ await refreshUser();
+ db.auth.onAuthStateChange((event,session)=>{currentUser=session?.user||null;updateAccount();Promise.resolve().then(refreshUser).then(loadPosts)});
+ loadPosts();refreshNotificationCount();
+}
+startApp();
+</script>
+</body>
+</html>
