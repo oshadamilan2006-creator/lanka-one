@@ -552,13 +552,7 @@ function makeCard(p){
  favBtn.onclick=async()=>{if(!currentUser){openAuth();return}if(saved){const {error}=await db.from('favorites').delete().eq('listing_id',p.id).eq('user_id',currentUser.id);if(error)alert(error.message)}else{const {error}=await db.from('favorites').insert({listing_id:p.id,user_id:currentUser.id});if(error)alert(error.message)}await refreshCardReactions()};
  refreshCardReactions();
  featureActions.append(likeBtn,favBtn);
-if(!currentUser||currentUser.id!==p.user_id){
-  const reportBtn=document.createElement('button');
-  reportBtn.className='danger';
-  reportBtn.textContent='⚑ Report';
-  reportBtn.onclick=()=>openReportAd(p);
-  featureActions.append(reportBtn);
-}
+
  if(!currentUser||currentUser.id!==p.user_id){
   const reportBtn=document.createElement('button');
   reportBtn.className='danger';
