@@ -6,6 +6,26 @@
 <title>LANKA ONE</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
+ .admin-report{
+ background:#21172c;
+ border:1px solid #624080;
+ border-radius:12px;
+ padding:14px;
+ margin:12px 0;
+}
+.admin-report h3{
+ color:#d8b4fe;
+ margin:5px 0;
+}
+.admin-report button{
+ margin:4px;
+}
+.admin-status{
+ display:flex;
+ gap:8px;
+ align-items:center;
+ flex-wrap:wrap;
+}
 *{box-sizing:border-box}
 body{margin:0;background:#090710;color:white;font-family:Arial,sans-serif}
 header{padding:13px 5%;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(110deg,#100a19,#21102f);border-bottom:1px solid #593477;gap:10px;box-shadow:0 5px 22px #0006}
@@ -102,6 +122,10 @@ footer{text-align:center;padding:30px;background:#100b19;color:#aaa}
    <button class="secondary" onclick="openFavorites()">Favorites</button>
    <button class="secondary" onclick="openChats()">Chats</button>
    <button class="secondary" onclick="openNotifications()">Notifications <span id="notifyCount"></span></button>
+   <button class="primary" id="adminBtn"
+style="display:none" onclick="openAdminPanel()">
+Admin Panel
+</button>
   </div>
   <button class="secondary" id="logoutBtn" onclick="logout()" style="display:none;margin-top:5px">Logout</button>
  </div>
@@ -233,7 +257,17 @@ footer{text-align:center;padding:30px;background:#100b19;color:#aaa}
  <button class="close" onclick="closeModal('notificationsModal')">×</button>
  <h2>Notifications</h2><div id="notificationsList"></div>
 </div></div>
-
+ 
+<div class="modal" id="adminModal">
+ <div class="modal-box" style="max-width:750px">
+  <button class="close" onclick="closeModal('adminModal')">×</button>
+  <h2> LANKA ONE Admin Panel</h2>
+  <p class="subtle">Manage reported advertisements</p>
+  <div id="adminReports">
+   Loading reports...
+  </div>
+ </div>
+</div>
 <script>
   
 const SUPABASE_URL="https://msxhplnytpgeupidhsxm.supabase.co";
